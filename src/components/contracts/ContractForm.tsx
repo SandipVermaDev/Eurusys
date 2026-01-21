@@ -200,57 +200,57 @@ export function ContractForm({
 
     return (
         <form onSubmit={handleSubmit(processSubmit)} className="space-y-6">
-            {/* Positioned fields container - grouped by rows */}
-            <div className="space-y-4">
-                {rows.map((row, rowIndex) => {
-                    const fieldsInRow = row.fields.length;
+            {/* Positioned fields container - with horizontal scroll for smaller screens */}
+            <div className="overflow-x-auto">
+                <div className="min-w-[500px] space-y-4">
+                    {rows.map((row, rowIndex) => {
+                        const fieldsInRow = row.fields.length;
 
-                    if (fieldsInRow === 1) {
-                        // Single field in row - use original positioning
-                        const field = row.fields[0];
-                        if (!field.id) return null;
+                        if (fieldsInRow === 1) {
+                            // Single field in row - use original positioning
+                            const field = row.fields[0];
+                            if (!field.id) return null;
 
+                            return (
+                                <div
+                                    key={`row-${rowIndex}`}
+                                    style={{
+                                        marginLeft: (field.position?.x ?? 0) > 0 ? `${field.position?.x}px` : undefined,
+                                    }}
+                                >
+                                    {renderField(field)}
+                                    {field.description && field.type !== 'checkbox' && (
+                                        <p className="mt-1 text-sm text-gray-500">{field.description}</p>
+                                    )}
+                                </div>
+                            );
+                        }
+
+                        // Multiple fields in row - display with exact positioning
                         return (
                             <div
                                 key={`row-${rowIndex}`}
+                                className="grid gap-4"
                                 style={{
-                                    marginLeft: (field.position?.x ?? 0) > 0 ? `${field.position?.x}px` : undefined,
+                                    gridTemplateColumns: `repeat(${fieldsInRow}, 1fr)`,
                                 }}
                             >
-                                {renderField(field)}
-                                {field.description && field.type !== 'checkbox' && (
-                                    <p className="mt-1 text-sm text-gray-500">{field.description}</p>
-                                )}
+                                {row.fields.map((field) => {
+                                    if (!field.id) return null;
+
+                                    return (
+                                        <div key={field.id}>
+                                            {renderField(field)}
+                                            {field.description && field.type !== 'checkbox' && (
+                                                <p className="mt-1 text-sm text-gray-500">{field.description}</p>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                             </div>
                         );
-                    }
-
-                    // Multiple fields in row - display as grid (responsive)
-                    return (
-                        <div
-                            key={`row-${rowIndex}`}
-                            className="grid gap-4 grid-cols-1 sm:grid-cols-2"
-                            style={{
-                                gridTemplateColumns: fieldsInRow > 2
-                                    ? undefined
-                                    : undefined,
-                            }}
-                        >
-                            {row.fields.map((field) => {
-                                if (!field.id) return null;
-
-                                return (
-                                    <div key={field.id}>
-                                        {renderField(field)}
-                                        {field.description && field.type !== 'checkbox' && (
-                                            <p className="mt-1 text-sm text-gray-500">{field.description}</p>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    );
-                })}
+                    })}
+                </div>
             </div>
 
             {/* Form actions */}
