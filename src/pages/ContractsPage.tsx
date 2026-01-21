@@ -104,27 +104,33 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
     const handleLifecycleAction = () => {
         if (!selectedContract || !pendingAction) return;
 
+        let updatedContract: Contract | null = null;
+
         switch (pendingAction) {
             case 'approve':
-                approve(selectedContract.id);
+                updatedContract = approve(selectedContract.id);
                 break;
             case 'send':
-                send(selectedContract.id);
+                updatedContract = send(selectedContract.id);
                 break;
             case 'sign':
-                sign(selectedContract.id);
+                updatedContract = sign(selectedContract.id);
                 break;
             case 'lock':
-                lock(selectedContract.id);
+                updatedContract = lock(selectedContract.id);
                 break;
             case 'revoke':
-                revoke(selectedContract.id);
+                updatedContract = revoke(selectedContract.id);
                 break;
         }
 
         setIsActionModalOpen(false);
         setPendingAction(null);
-        setSelectedContract(null);
+
+        // Update selected contract with new state to stay in view mode
+        if (updatedContract) {
+            setSelectedContract(updatedContract);
+        }
     };
 
     const handleEdit = (contract: Contract) => {
@@ -307,7 +313,7 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
                             label="Contract Name"
                             value={contractName}
                             onChange={(e: ChangeEvent<HTMLInputElement>) => setContractName(e.target.value)}
-                            placeholder="Enter contract name"
+                            placeholder="e.g., John Doe - Employment 2026"
                             required
                         />
                         <Select
@@ -506,30 +512,96 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
                         {!blueprint ? (
                             <p className="text-red-500">Blueprint not found</p>
                         ) : (
-                            <div className="divide-y">
-                                {blueprint.fields.map((field: BlueprintField) => {
-                                    const fieldValue = selectedContract.fieldValues.find(
-                                        (fv: ContractFieldValue) => fv.fieldId === field.id
-                                    );
-                                    const displayValue = fieldValue?.value;
+                            (() => {
+                                // Sort fields by position Y then X
+                                const sortedFields = [...blueprint.fields]
+                                    .filter((field: BlueprintField) => field.id)
+                                    .sort((a: BlueprintField, b: BlueprintField) => {
+                                        const aY = a.position?.y ?? 0;
+                                        const bY = b.position?.y ?? 0;
+                                        const aX = a.position?.x ?? 0;
+                                        const bX = b.position?.x ?? 0;
+                                        if (aY !== bY) return aY - bY;
+                                        return aX - bX;
+                                    });
 
-                                    return (
-                                        <div key={field.id} className="py-3">
-                                            <span className="text-sm text-gray-500">{field.name}</span>
-                                            <div className="text-gray-900 mt-0.5">
-                                                {displayValue === null || displayValue === undefined || displayValue === ''
-                                                    ? <span className="text-gray-400 italic">Not set</span>
-                                                    : field.type === 'checkbox'
-                                                        ? (displayValue ? 'Yes' : 'No')
-                                                        : field.type === 'signature' && typeof displayValue === 'string'
-                                                            ? <img src={displayValue} alt="Signature" className="h-16 border rounded" />
-                                                            : String(displayValue)
-                                                }
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                                // Group fields by Y position (within 10px tolerance = same row)
+                                const rowTolerance = 10;
+                                const rows: { y: number; fields: BlueprintField[] }[] = [];
+                                sortedFields.forEach((field: BlueprintField) => {
+                                    const posY = field.position?.y ?? 0;
+                                    const existingRow = rows.find(row => Math.abs(row.y - posY) <= rowTolerance);
+                                    if (existingRow) {
+                                        existingRow.fields.push(field);
+                                    } else {
+                                        rows.push({ y: posY, fields: [field] });
+                                    }
+                                });
+
+                                return (
+                                    <div className="space-y-4">
+                                        {rows.map((row, rowIndex) => {
+                                            const fieldsInRow = row.fields.length;
+
+                                            if (fieldsInRow === 1) {
+                                                const field = row.fields[0];
+                                                const fieldValue = selectedContract.fieldValues.find(
+                                                    (fv: ContractFieldValue) => fv.fieldId === field.id
+                                                );
+                                                const displayValue = fieldValue?.value;
+
+                                                return (
+                                                    <div key={field.id} className="py-3 border-b last:border-b-0">
+                                                        <span className="text-sm text-gray-500">{field.name}</span>
+                                                        <div className="text-gray-900 mt-0.5">
+                                                            {displayValue === null || displayValue === undefined || displayValue === ''
+                                                                ? <span className="text-gray-400 italic">Not set</span>
+                                                                : field.type === 'checkbox'
+                                                                    ? (displayValue ? 'Yes' : 'No')
+                                                                    : field.type === 'signature' && typeof displayValue === 'string'
+                                                                        ? <img src={displayValue} alt="Signature" className="h-16 border rounded" />
+                                                                        : String(displayValue)
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                );
+                                            }
+
+                                            // Multiple fields in row - display as grid
+                                            return (
+                                                <div
+                                                    key={`row-${rowIndex}`}
+                                                    className="grid gap-4 py-3 border-b last:border-b-0"
+                                                    style={{ gridTemplateColumns: `repeat(${fieldsInRow}, 1fr)` }}
+                                                >
+                                                    {row.fields.map((field: BlueprintField) => {
+                                                        const fieldValue = selectedContract.fieldValues.find(
+                                                            (fv: ContractFieldValue) => fv.fieldId === field.id
+                                                        );
+                                                        const displayValue = fieldValue?.value;
+
+                                                        return (
+                                                            <div key={field.id}>
+                                                                <span className="text-sm text-gray-500">{field.name}</span>
+                                                                <div className="text-gray-900 mt-0.5">
+                                                                    {displayValue === null || displayValue === undefined || displayValue === ''
+                                                                        ? <span className="text-gray-400 italic">Not set</span>
+                                                                        : field.type === 'checkbox'
+                                                                            ? (displayValue ? 'Yes' : 'No')
+                                                                            : field.type === 'signature' && typeof displayValue === 'string'
+                                                                                ? <img src={displayValue} alt="Signature" className="h-16 border rounded" />
+                                                                                : String(displayValue)
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                );
+                            })()
                         )}
                     </CardContent>
                 </Card>

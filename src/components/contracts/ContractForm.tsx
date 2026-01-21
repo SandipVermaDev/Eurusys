@@ -24,9 +24,10 @@ export function ContractForm({
     onCancel,
     readOnly = false,
 }: ContractFormProps) {
-    // Build default values from existing contract or empty
+    // Build default values from existing contract or empty (only for fields with IDs)
     const defaultValues: FormValues = {};
     blueprint.fields.forEach((field) => {
+        if (!field.id) return; // Skip fields without IDs
         const existingValue = contract?.fieldValues.find((fv) => fv.fieldId === field.id);
         if (field.type === 'checkbox') {
             defaultValues[field.id] = existingValue?.value as boolean ?? false;
@@ -44,24 +45,48 @@ export function ContractForm({
     });
 
     const processSubmit = (data: FormValues) => {
-        const fieldValues: ContractFieldValue[] = blueprint.fields.map((field) => ({
-            fieldId: field.id,
-            value: data[field.id] ?? null,
-        }));
+        const fieldValues: ContractFieldValue[] = blueprint.fields
+            .filter((field) => field.id) // Only include fields with IDs
+            .map((field) => ({
+                fieldId: field.id,
+                value: data[field.id] ?? null,
+            }));
         onSubmit(fieldValues);
     };
 
-    // Sort fields by position Y then X (with fallback for fields without position)
-    const sortedFields = [...blueprint.fields].sort((a, b) => {
-        const aY = a.position?.y ?? 0;
-        const bY = b.position?.y ?? 0;
-        const aX = a.position?.x ?? 0;
-        const bX = b.position?.x ?? 0;
-        
-        if (aY !== bY) {
-            return aY - bY;
+    // Filter out fields without IDs and sort by position Y then X
+    const sortedFields = [...blueprint.fields]
+        .filter((field) => field.id) // Ensure field has an ID
+        .sort((a, b) => {
+            const aY = a.position?.y ?? 0;
+            const bY = b.position?.y ?? 0;
+            const aX = a.position?.x ?? 0;
+            const bX = b.position?.x ?? 0;
+            
+            if (aY !== bY) {
+                return aY - bY;
+            }
+            return aX - bX;
+        });
+
+    // Group fields by Y position (within 10px tolerance = same row)
+    const rowTolerance = 10;
+    const rows: { y: number; fields: BlueprintField[] }[] = [];
+    
+    sortedFields.forEach(field => {
+        const posY = field.position?.y ?? 0;
+        // Find existing row within tolerance
+        const existingRow = rows.find(row => Math.abs(row.y - posY) <= rowTolerance);
+        if (existingRow) {
+            existingRow.fields.push(field);
+        } else {
+            rows.push({ y: posY, fields: [field] });
         }
-        return aX - bX;
+    });
+
+    // Sort fields within each row by X position
+    rows.forEach(row => {
+        row.fields.sort((a, b) => (a.position?.x ?? 0) - (b.position?.x ?? 0));
     });
 
     const renderField = (field: BlueprintField) => {
@@ -175,21 +200,55 @@ export function ContractForm({
 
     return (
         <form onSubmit={handleSubmit(processSubmit)} className="space-y-6">
-            {/* Positioned fields container */}
+            {/* Positioned fields container - grouped by rows */}
             <div className="space-y-4">
-                {sortedFields.map((field) => (
-                    <div
-                        key={field.id}
-                        style={{
-                            marginLeft: (field.position?.x ?? 0) > 0 ? `${field.position?.x}px` : undefined,
-                        }}
-                    >
-                        {renderField(field)}
-                        {field.description && field.type !== 'checkbox' && (
-                            <p className="mt-1 text-sm text-gray-500">{field.description}</p>
-                        )}
-                    </div>
-                ))}
+                {rows.map((row, rowIndex) => {
+                    const fieldsInRow = row.fields.length;
+                    
+                    if (fieldsInRow === 1) {
+                        // Single field in row - use original positioning
+                        const field = row.fields[0];
+                        if (!field.id) return null;
+                        
+                        return (
+                            <div
+                                key={`row-${rowIndex}`}
+                                style={{
+                                    marginLeft: (field.position?.x ?? 0) > 0 ? `${field.position?.x}px` : undefined,
+                                }}
+                            >
+                                {renderField(field)}
+                                {field.description && field.type !== 'checkbox' && (
+                                    <p className="mt-1 text-sm text-gray-500">{field.description}</p>
+                                )}
+                            </div>
+                        );
+                    }
+                    
+                    // Multiple fields in row - display as grid
+                    return (
+                        <div
+                            key={`row-${rowIndex}`}
+                            className="grid gap-4"
+                            style={{
+                                gridTemplateColumns: `repeat(${fieldsInRow}, 1fr)`,
+                            }}
+                        >
+                            {row.fields.map((field) => {
+                                if (!field.id) return null;
+                                
+                                return (
+                                    <div key={field.id}>
+                                        {renderField(field)}
+                                        {field.description && field.type !== 'checkbox' && (
+                                            <p className="mt-1 text-sm text-gray-500">{field.description}</p>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    );
+                })}
             </div>
 
             {/* Form actions */}

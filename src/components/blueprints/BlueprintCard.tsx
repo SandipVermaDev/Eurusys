@@ -46,13 +46,13 @@ export function BlueprintCard({
                 {/* Field preview with type badges */}
                 {blueprint.fields.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
-                        {blueprint.fields.slice(0, 4).map((field: BlueprintField) => (
-                            <Badge key={field.id} variant={getFieldTypeBadgeVariant(field.type)} size="sm">
+                        {blueprint.fields.slice(0, 4).map((field: BlueprintField, index: number) => (
+                            <Badge key={field.id || `field-${index}`} variant={getFieldTypeBadgeVariant(field.type)} size="sm">
                                 {field.name}
                             </Badge>
                         ))}
                         {blueprint.fields.length > 4 && (
-                            <Badge variant="default" size="sm">
+                            <Badge key="more-fields" variant="default" size="sm">
                                 +{blueprint.fields.length - 4} more
                             </Badge>
                         )}

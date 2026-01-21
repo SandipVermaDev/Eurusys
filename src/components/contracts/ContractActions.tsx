@@ -36,14 +36,7 @@ export function ContractActions({
     const size = compact ? 'sm' : 'md';
 
     return (
-        <div className={`flex flex-wrap gap-2 ${compact ? 'gap-1' : 'gap-2'}`}>
-            {/* View is always available */}
-            {onView && (
-                <Button variant="secondary" size={size} onClick={onView}>
-                    View
-                </Button>
-            )}
-
+        <div className={`flex flex-wrap justify-end ${compact ? 'gap-1' : 'gap-2'}`}>
             {/* Edit - only for CREATED status */}
             {availableActions.includes('edit') && onEdit && (
                 <Button variant="secondary" size={size} onClick={onEdit}>
@@ -90,6 +83,13 @@ export function ContractActions({
             {isEditable(contract.status) && onDelete && (
                 <Button variant="danger" size={size} onClick={onDelete}>
                     Delete
+                </Button>
+            )}
+
+            {/* View - moved to last position */}
+            {onView && (
+                <Button variant="secondary" size={size} onClick={onView}>
+                    View
                 </Button>
             )}
         </div>
