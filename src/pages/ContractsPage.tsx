@@ -538,67 +538,91 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
                                     }
                                 });
 
+                                // Sort fields within each row by X position
+                                rows.forEach(row => {
+                                    row.fields.sort((a, b) => (a.position?.x ?? 0) - (b.position?.x ?? 0));
+                                });
+
                                 return (
-                                    <div className="space-y-4">
-                                        {rows.map((row, rowIndex) => {
-                                            const fieldsInRow = row.fields.length;
+                                    <div className="overflow-x-auto">
+                                        <div className="min-w-[500px] space-y-4">
+                                            {rows.map((row, rowIndex) => {
+                                                const fieldsInRow = row.fields.length;
 
-                                            if (fieldsInRow === 1) {
-                                                const field = row.fields[0];
-                                                const fieldValue = selectedContract.fieldValues.find(
-                                                    (fv: ContractFieldValue) => fv.fieldId === field.id
-                                                );
-                                                const displayValue = fieldValue?.value;
+                                                if (fieldsInRow === 1) {
+                                                    const field = row.fields[0];
+                                                    const fieldValue = selectedContract.fieldValues.find(
+                                                        (fv: ContractFieldValue) => fv.fieldId === field.id
+                                                    );
+                                                    const displayValue = fieldValue?.value;
 
-                                                return (
-                                                    <div key={field.id} className="py-3 border-b last:border-b-0">
-                                                        <span className="text-sm text-gray-500">{field.name}</span>
-                                                        <div className="text-gray-900 mt-0.5">
-                                                            {displayValue === null || displayValue === undefined || displayValue === ''
-                                                                ? <span className="text-gray-400 italic">Not set</span>
-                                                                : field.type === 'checkbox'
-                                                                    ? (displayValue ? 'Yes' : 'No')
-                                                                    : field.type === 'signature' && typeof displayValue === 'string'
-                                                                        ? <img src={displayValue} alt="Signature" className="h-16 border rounded" />
-                                                                        : String(displayValue)
-                                                            }
+                                                    return (
+                                                        <div
+                                                            key={field.id}
+                                                            style={{
+                                                                marginLeft: (field.position?.x ?? 0) > 0 ? `${field.position?.x}px` : undefined,
+                                                            }}
+                                                        >
+                                                            <span className="text-sm text-gray-500">{field.name}</span>
+                                                            <div className="mt-1">
+                                                                {field.type === 'checkbox' ? (
+                                                                    <span className="inline-block w-4 h-4 border border-black text-center text-xs leading-4">
+                                                                        {displayValue ? '✓' : '✗'}
+                                                                    </span>
+                                                                ) : field.type === 'signature' && typeof displayValue === 'string' && displayValue ? (
+                                                                    <img src={displayValue} alt="Signature" className="h-16 border rounded" />
+                                                                ) : (
+                                                                    <div className="text-gray-900 border-b border-black inline-block min-w-[100px]">
+                                                                        {displayValue === null || displayValue === undefined || displayValue === ''
+                                                                            ? <span className="text-gray-400 italic">Not set</span>
+                                                                            : String(displayValue)
+                                                                        }
+                                                                    </div>
+                                                                )}
+                                                            </div>
                                                         </div>
+                                                    );
+                                                }
+
+                                                // Multiple fields in row - display as grid with exact positions
+                                                return (
+                                                    <div
+                                                        key={`row-${rowIndex}`}
+                                                        className="grid gap-4"
+                                                        style={{ gridTemplateColumns: `repeat(${fieldsInRow}, 1fr)` }}
+                                                    >
+                                                        {row.fields.map((field: BlueprintField) => {
+                                                            const fieldValue = selectedContract.fieldValues.find(
+                                                                (fv: ContractFieldValue) => fv.fieldId === field.id
+                                                            );
+                                                            const displayValue = fieldValue?.value;
+
+                                                            return (
+                                                                <div key={field.id}>
+                                                                    <span className="text-sm text-gray-500">{field.name}</span>
+                                                                    <div className="mt-1">
+                                                                        {field.type === 'checkbox' ? (
+                                                                            <span className="inline-block w-4 h-4 border border-black text-center text-xs leading-4">
+                                                                                {displayValue ? '✓' : '✗'}
+                                                                            </span>
+                                                                        ) : field.type === 'signature' && typeof displayValue === 'string' && displayValue ? (
+                                                                            <img src={displayValue} alt="Signature" className="h-16 border rounded" />
+                                                                        ) : (
+                                                                            <div className="text-gray-900 border-b border-black inline-block min-w-[100px]">
+                                                                                {displayValue === null || displayValue === undefined || displayValue === ''
+                                                                                    ? <span className="text-gray-400 italic">Not set</span>
+                                                                                    : String(displayValue)
+                                                                                }
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
                                                     </div>
                                                 );
-                                            }
-
-                                            // Multiple fields in row - display as grid
-                                            return (
-                                                <div
-                                                    key={`row-${rowIndex}`}
-                                                    className="grid gap-4 py-3 border-b last:border-b-0"
-                                                    style={{ gridTemplateColumns: `repeat(${fieldsInRow}, 1fr)` }}
-                                                >
-                                                    {row.fields.map((field: BlueprintField) => {
-                                                        const fieldValue = selectedContract.fieldValues.find(
-                                                            (fv: ContractFieldValue) => fv.fieldId === field.id
-                                                        );
-                                                        const displayValue = fieldValue?.value;
-
-                                                        return (
-                                                            <div key={field.id}>
-                                                                <span className="text-sm text-gray-500">{field.name}</span>
-                                                                <div className="text-gray-900 mt-0.5">
-                                                                    {displayValue === null || displayValue === undefined || displayValue === ''
-                                                                        ? <span className="text-gray-400 italic">Not set</span>
-                                                                        : field.type === 'checkbox'
-                                                                            ? (displayValue ? 'Yes' : 'No')
-                                                                            : field.type === 'signature' && typeof displayValue === 'string'
-                                                                                ? <img src={displayValue} alt="Signature" className="h-16 border rounded" />
-                                                                                : String(displayValue)
-                                                                    }
-                                                                </div>
-                                                            </div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            );
-                                        })}
+                                            })}
+                                        </div>
                                     </div>
                                 );
                             })()

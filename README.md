@@ -14,7 +14,7 @@ This isn't just another CRUD app. It's a **fully-featured contract management sy
 
 ## 🌐 Live Demo
 
-**👉 [View Live Application](https://contract-management-platform.vercel.app)**
+**👉 [View Live Application](https://eurusys.vercel.app/)**
 
 Experience the full functionality — create blueprints, generate contracts, capture signatures, and manage the complete lifecycle.
 
