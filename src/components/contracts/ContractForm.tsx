@@ -1,0 +1,210 @@
+/**
+ * Contract Form Component
+ * Dynamic form for filling contract values based on blueprint
+ */
+
+import { useForm, Controller } from 'react-hook-form';
+import type { Blueprint, Contract, ContractFieldValue, BlueprintField } from '../../domain/types';
+import { Button, Input, Checkbox, SignatureField } from '../ui';
+
+interface ContractFormProps {
+    blueprint: Blueprint;
+    contract?: Contract;
+    onSubmit: (fieldValues: ContractFieldValue[]) => void;
+    onCancel?: () => void;
+    readOnly?: boolean;
+}
+
+type FormValues = Record<string, string | boolean | null>;
+
+export function ContractForm({
+    blueprint,
+    contract,
+    onSubmit,
+    onCancel,
+    readOnly = false,
+}: ContractFormProps) {
+    // Build default values from existing contract or empty
+    const defaultValues: FormValues = {};
+    blueprint.fields.forEach((field) => {
+        const existingValue = contract?.fieldValues.find((fv) => fv.fieldId === field.id);
+        if (field.type === 'checkbox') {
+            defaultValues[field.id] = existingValue?.value as boolean ?? false;
+        } else {
+            defaultValues[field.id] = existingValue?.value as string ?? '';
+        }
+    });
+
+    const {
+        control,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<FormValues>({
+        defaultValues,
+    });
+
+    const processSubmit = (data: FormValues) => {
+        const fieldValues: ContractFieldValue[] = blueprint.fields.map((field) => ({
+            fieldId: field.id,
+            value: data[field.id] ?? null,
+        }));
+        onSubmit(fieldValues);
+    };
+
+    // Sort fields by position Y then X (with fallback for fields without position)
+    const sortedFields = [...blueprint.fields].sort((a, b) => {
+        const aY = a.position?.y ?? 0;
+        const bY = b.position?.y ?? 0;
+        const aX = a.position?.x ?? 0;
+        const bX = b.position?.x ?? 0;
+        
+        if (aY !== bY) {
+            return aY - bY;
+        }
+        return aX - bX;
+    });
+
+    const renderField = (field: BlueprintField) => {
+        const isRequired = field.required;
+
+        switch (field.type) {
+            case 'text':
+                return (
+                    <Controller
+                        key={field.id}
+                        name={field.id}
+                        control={control}
+                        rules={{ required: isRequired ? `${field.name} is required` : false }}
+                        render={({ field: formField }) => (
+                            <Input
+                                {...formField}
+                                value={formField.value as string}
+                                label={field.name}
+                                placeholder={field.placeholder || 'Enter text'}
+                                disabled={readOnly}
+                                error={errors[field.id]?.message as string}
+                                required={isRequired}
+                            />
+                        )}
+                    />
+                );
+
+            case 'date':
+                return (
+                    <Controller
+                        key={field.id}
+                        name={field.id}
+                        control={control}
+                        rules={{ required: isRequired ? `${field.name} is required` : false }}
+                        render={({ field: formField }) => (
+                            <Input
+                                {...formField}
+                                type="date"
+                                value={formField.value as string}
+                                label={field.name}
+                                disabled={readOnly}
+                                error={errors[field.id]?.message as string}
+                                required={isRequired}
+                            />
+                        )}
+                    />
+                );
+
+            case 'checkbox':
+                return (
+                    <Controller
+                        key={field.id}
+                        name={field.id}
+                        control={control}
+                        render={({ field: formField }) => (
+                            <div className="py-2">
+                                <Checkbox
+                                    name={formField.name}
+                                    ref={formField.ref}
+                                    onBlur={formField.onBlur}
+                                    label={field.name}
+                                    disabled={readOnly}
+                                    checked={formField.value as boolean}
+                                    onChange={(e) => formField.onChange(e.target.checked)}
+                                />
+                                {field.description && (
+                                    <p className="ml-6 text-sm text-gray-500">{field.description}</p>
+                                )}
+                            </div>
+                        )}
+                    />
+                );
+
+            case 'signature':
+                return (
+                    <Controller
+                        key={field.id}
+                        name={field.id}
+                        control={control}
+                        rules={{ required: isRequired ? `${field.name} is required` : false }}
+                        render={({ field: formField }) => (
+                            <SignatureField
+                                label={field.name}
+                                value={formField.value as string}
+                                onChange={(dataUrl) => formField.onChange(dataUrl)}
+                                disabled={readOnly}
+                                error={errors[field.id]?.message as string}
+                                required={isRequired}
+                            />
+                        )}
+                    />
+                );
+
+            default:
+                return null;
+        }
+    };
+
+    if (blueprint.fields.length === 0) {
+        return (
+            <div className="text-center py-8 text-gray-500">
+                <p>This blueprint has no fields defined.</p>
+                {onCancel && (
+                    <Button variant="secondary" onClick={onCancel} className="mt-4">
+                        Go Back
+                    </Button>
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <form onSubmit={handleSubmit(processSubmit)} className="space-y-6">
+            {/* Positioned fields container */}
+            <div className="space-y-4">
+                {sortedFields.map((field) => (
+                    <div
+                        key={field.id}
+                        style={{
+                            marginLeft: (field.position?.x ?? 0) > 0 ? `${field.position?.x}px` : undefined,
+                        }}
+                    >
+                        {renderField(field)}
+                        {field.description && field.type !== 'checkbox' && (
+                            <p className="mt-1 text-sm text-gray-500">{field.description}</p>
+                        )}
+                    </div>
+                ))}
+            </div>
+
+            {/* Form actions */}
+            {!readOnly && (
+                <div className="flex justify-end gap-3 pt-4 border-t">
+                    {onCancel && (
+                        <Button type="button" variant="secondary" onClick={onCancel}>
+                            Cancel
+                        </Button>
+                    )}
+                    <Button type="submit">
+                        {contract ? 'Update Contract' : 'Create Contract'}
+                    </Button>
+                </div>
+            )}
+        </form>
+    );
+}
