@@ -223,19 +223,19 @@ export function BlueprintForm({
                                         tabIndex={0}
                                         onClick={() => setExpandedField(isExpanded ? null : index)}
                                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setExpandedField(isExpanded ? null : index); }}
-                                        className="w-full px-4 py-3 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
+                                        className="w-full px-3 sm:px-4 py-3 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
                                     >
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-gray-400 text-sm">#{index + 1}</span>
-                                            <span className="font-medium text-gray-900">{fieldName || 'Untitled Field'}</span>
-                                            <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
+                                        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                                            <span className="text-gray-400 text-sm flex-shrink-0">#{index + 1}</span>
+                                            <span className="font-medium text-gray-900 truncate">{fieldName || 'Untitled Field'}</span>
+                                            <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded flex-shrink-0 hidden sm:inline">
                                                 {currentType || 'text'}
                                             </span>
                                             {watchFields?.[index]?.required && (
-                                                <span className="text-xs text-red-600">Required</span>
+                                                <span className="text-xs text-red-600 flex-shrink-0 hidden sm:inline">Required</span>
                                             )}
                                         </div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                                             {/* Move buttons */}
                                             <button
                                                 type="button"
@@ -271,7 +271,7 @@ export function BlueprintForm({
                                     {/* Field details - collapsible */}
                                     {isExpanded && (
                                         <CardContent className="space-y-4 border-t">
-                                            <div className="grid grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                 <Input
                                                     {...register(`fields.${index}.name`, {
                                                         required: 'Field name is required',
@@ -491,7 +491,7 @@ export function BlueprintForm({
             )}
 
             {/* Form actions */}
-            <div className="flex justify-end gap-3 pt-4 border-t">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t">
                 {onCancel && (
                     <Button type="button" variant="secondary" onClick={onCancel}>
                         Cancel

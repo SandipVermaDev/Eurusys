@@ -229,7 +229,7 @@ export function BlueprintsPage({ onUseBlueprint }: BlueprintsPageProps) {
                 <PageHeader
                     title={selectedBlueprint.name}
                     action={
-                        <div className="flex gap-3">
+                        <div className="flex flex-wrap gap-2 sm:gap-3">
                             <Button variant="secondary" onClick={() => setViewMode('list')}>
                                 Back
                             </Button>
@@ -250,7 +250,7 @@ export function BlueprintsPage({ onUseBlueprint }: BlueprintsPageProps) {
                         <h3 className="font-semibold">Blueprint Details</h3>
                     </CardHeader>
                     <CardContent>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             <div>
                                 <span className="text-sm text-gray-500">Name</span>
                                 <p className="text-gray-900">{selectedBlueprint.name}</p>

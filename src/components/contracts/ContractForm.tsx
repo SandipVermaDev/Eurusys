@@ -62,7 +62,7 @@ export function ContractForm({
             const bY = b.position?.y ?? 0;
             const aX = a.position?.x ?? 0;
             const bX = b.position?.x ?? 0;
-            
+
             if (aY !== bY) {
                 return aY - bY;
             }
@@ -72,7 +72,7 @@ export function ContractForm({
     // Group fields by Y position (within 10px tolerance = same row)
     const rowTolerance = 10;
     const rows: { y: number; fields: BlueprintField[] }[] = [];
-    
+
     sortedFields.forEach(field => {
         const posY = field.position?.y ?? 0;
         // Find existing row within tolerance
@@ -204,12 +204,12 @@ export function ContractForm({
             <div className="space-y-4">
                 {rows.map((row, rowIndex) => {
                     const fieldsInRow = row.fields.length;
-                    
+
                     if (fieldsInRow === 1) {
                         // Single field in row - use original positioning
                         const field = row.fields[0];
                         if (!field.id) return null;
-                        
+
                         return (
                             <div
                                 key={`row-${rowIndex}`}
@@ -224,19 +224,21 @@ export function ContractForm({
                             </div>
                         );
                     }
-                    
-                    // Multiple fields in row - display as grid
+
+                    // Multiple fields in row - display as grid (responsive)
                     return (
                         <div
                             key={`row-${rowIndex}`}
-                            className="grid gap-4"
+                            className="grid gap-4 grid-cols-1 sm:grid-cols-2"
                             style={{
-                                gridTemplateColumns: `repeat(${fieldsInRow}, 1fr)`,
+                                gridTemplateColumns: fieldsInRow > 2 
+                                    ? undefined 
+                                    : undefined,
                             }}
                         >
                             {row.fields.map((field) => {
                                 if (!field.id) return null;
-                                
+
                                 return (
                                     <div key={field.id}>
                                         {renderField(field)}
@@ -253,7 +255,7 @@ export function ContractForm({
 
             {/* Form actions */}
             {!readOnly && (
-                <div className="flex justify-end gap-3 pt-4 border-t">
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t">
                     {onCancel && (
                         <Button type="button" variant="secondary" onClick={onCancel}>
                             Cancel

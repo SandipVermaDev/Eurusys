@@ -407,7 +407,7 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
                 <PageHeader
                     title={selectedContract.name}
                     action={
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             <StatusBadge status={selectedContract.status} />
                             <Button variant="secondary" onClick={() => setViewMode('list')}>
                                 Back
@@ -437,7 +437,7 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
                         <h3 className="font-semibold">Contract Details</h3>
                     </CardHeader>
                     <CardContent>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             <div>
                                 <span className="text-sm text-gray-500">Status</span>
                                 <div className="mt-1">

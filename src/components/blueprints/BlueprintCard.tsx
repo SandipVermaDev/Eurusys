@@ -63,7 +63,7 @@ export function BlueprintCard({
                     Created {format(new Date(blueprint.createdAt), 'MMM d, yyyy')}
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     {onView && (
                         <Button variant="secondary" size="sm" onClick={onView}>
                             View

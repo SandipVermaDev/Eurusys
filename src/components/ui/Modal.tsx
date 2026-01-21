@@ -50,19 +50,20 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
             />
 
             {/* Modal */}
-            <div className="flex min-h-full items-center justify-center p-4">
+            <div className="flex min-h-full items-center justify-center p-2 sm:p-4">
                 <div
                     className={`
-            relative bg-white rounded-lg shadow-xl
-            w-full ${sizeStyles[size]}
-            transform transition-all
-          `}
+                        relative bg-white rounded-lg shadow-xl
+                        w-full ${sizeStyles[size]}
+                        transform transition-all
+                        max-h-[90vh] overflow-y-auto
+                    `}
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
                     {title && (
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                            <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+                        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+                            <h3 className="text-base sm:text-lg font-semibold text-gray-900">{title}</h3>
                             <button
                                 onClick={onClose}
                                 className="text-gray-400 hover:text-gray-500 focus:outline-none"
@@ -85,7 +86,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
                     )}
 
                     {/* Content */}
-                    <div className="px-6 py-4">{children}</div>
+                    <div className="px-4 sm:px-6 py-3 sm:py-4">{children}</div>
                 </div>
             </div>
         </div>

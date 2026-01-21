@@ -67,25 +67,25 @@ export function ContractTable({
 
     return (
         <div className="space-y-4">
-            {/* Filter tabs */}
-            <div className="flex gap-1 border-b border-gray-200">
+            {/* Filter tabs - scrollable on mobile */}
+            <div className="flex gap-1 border-b border-gray-200 overflow-x-auto pb-px -mb-px">
                 {filterTabs.map((tab) => (
                     <button
                         key={tab.key}
                         onClick={() => onFilterChange(tab.key)}
                         className={`
-              px-4 py-2 text-sm font-medium border-b-2 transition-colors
-              ${filter === tab.key
+                            px-3 sm:px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap
+                            ${filter === tab.key
                                 ? 'border-blue-500 text-blue-600'
                                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                             }
-            `}
+                        `}
                     >
                         {tab.label}
                         <span className={`
-              ml-2 px-2 py-0.5 text-xs rounded-full
-              ${filter === tab.key ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}
-            `}>
+                            ml-1.5 sm:ml-2 px-1.5 sm:px-2 py-0.5 text-xs rounded-full
+                            ${filter === tab.key ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}
+                        `}>
                             {counts[tab.key]}
                         </span>
                     </button>

@@ -55,7 +55,7 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
         : LIFECYCLE_ORDER.indexOf(currentStatus);
 
     return (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 overflow-x-auto pb-2">
             {LIFECYCLE_ORDER.map((status, index) => {
                 const config = STATUS_CONFIG[status];
                 const isCompleted = index < currentIndex;
@@ -63,16 +63,16 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
                 const isPending = index > currentIndex;
 
                 return (
-                    <div key={status} className="flex items-center">
+                    <div key={status} className="flex items-center flex-shrink-0">
                         {/* Status dot */}
                         <div
                             className={`
-                w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium
-                ${isCompleted ? 'bg-green-500 text-white' : ''}
-                ${isCurrent ? `${config.bgColor} ${config.color} ring-2 ring-offset-2 ring-blue-500` : ''}
-                ${isPending ? 'bg-gray-200 text-gray-400' : ''}
-                ${currentStatus === 'REVOKED' ? 'bg-gray-200 text-gray-400' : ''}
-              `}
+                                w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-medium
+                                ${isCompleted ? 'bg-green-500 text-white' : ''}
+                                ${isCurrent ? `${config.bgColor} ${config.color} ring-2 ring-offset-2 ring-blue-500` : ''}
+                                ${isPending ? 'bg-gray-200 text-gray-400' : ''}
+                                ${currentStatus === 'REVOKED' ? 'bg-gray-200 text-gray-400' : ''}
+                            `}
                             title={config.label}
                         >
                             {isCompleted ? '✓' : index + 1}
@@ -82,9 +82,9 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
                         {index < LIFECYCLE_ORDER.length - 1 && (
                             <div
                                 className={`
-                  w-6 h-0.5 mx-1
-                  ${index < currentIndex ? 'bg-green-500' : 'bg-gray-200'}
-                `}
+                                    w-4 sm:w-6 h-0.5 mx-0.5 sm:mx-1
+                                    ${index < currentIndex ? 'bg-green-500' : 'bg-gray-200'}
+                                `}
                             />
                         )}
                     </div>
@@ -93,7 +93,7 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
 
             {/* Show revoked indicator if applicable */}
             {currentStatus === 'REVOKED' && (
-                <div className="ml-2">
+                <div className="ml-2 flex-shrink-0">
                     <span className="text-xs px-2 py-1 bg-red-100 text-red-700 rounded-full">
                         Revoked
                     </span>
