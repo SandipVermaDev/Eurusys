@@ -1,7 +1,7 @@
 /**
- * Domain Module Exports
- * Central export point for all domain types and logic
+ * @fileoverview Domain module barrel export
  */
 
 export * from './types';
 export * from './lifecycle';
+export * from './utils';

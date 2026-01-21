@@ -1,12 +1,11 @@
 /**
- * Contracts Page
- * Main page for managing contracts with table view and filtering
+ * @fileoverview Contracts management page with table view and filtering
  */
 
 import { useState, useEffect, type ChangeEvent } from 'react';
 import { format } from 'date-fns';
 import type { Contract, Blueprint, ContractFieldValue, BlueprintField, StatusGroup } from '../domain';
-import { isEditable } from '../domain';
+import { isEditable, groupFieldsByRow } from '../domain';
 import { useBlueprintStore, useContractStore } from '../stores';
 import {
     ContractTable,
@@ -193,10 +192,9 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
         return actionConfig[pendingAction];
     };
 
-    // Error toast
+    // Error toast - auto-clear after 5 seconds
     useEffect(() => {
         if (error) {
-            console.error('Contract error:', error);
             const timer = setTimeout(clearError, 5000);
             return () => clearTimeout(timer);
         }
@@ -513,35 +511,9 @@ export function ContractsPage({ initialBlueprint, onBlueprintUsed }: ContractsPa
                             <p className="text-red-500">Blueprint not found</p>
                         ) : (
                             (() => {
-                                // Sort fields by position Y then X
-                                const sortedFields = [...blueprint.fields]
-                                    .filter((field: BlueprintField) => field.id)
-                                    .sort((a: BlueprintField, b: BlueprintField) => {
-                                        const aY = a.position?.y ?? 0;
-                                        const bY = b.position?.y ?? 0;
-                                        const aX = a.position?.x ?? 0;
-                                        const bX = b.position?.x ?? 0;
-                                        if (aY !== bY) return aY - bY;
-                                        return aX - bX;
-                                    });
-
-                                // Group fields by Y position (within 10px tolerance = same row)
-                                const rowTolerance = 10;
-                                const rows: { y: number; fields: BlueprintField[] }[] = [];
-                                sortedFields.forEach((field: BlueprintField) => {
-                                    const posY = field.position?.y ?? 0;
-                                    const existingRow = rows.find(row => Math.abs(row.y - posY) <= rowTolerance);
-                                    if (existingRow) {
-                                        existingRow.fields.push(field);
-                                    } else {
-                                        rows.push({ y: posY, fields: [field] });
-                                    }
-                                });
-
-                                // Sort fields within each row by X position
-                                rows.forEach(row => {
-                                    row.fields.sort((a, b) => (a.position?.x ?? 0) - (b.position?.x ?? 0));
-                                });
+                                // Group fields by row position using shared utility
+                                const validFields = blueprint.fields.filter((field: BlueprintField) => field.id);
+                                const rows = groupFieldsByRow(validFields);
 
                                 return (
                                     <div className="overflow-x-auto">

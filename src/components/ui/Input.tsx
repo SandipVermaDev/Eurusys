@@ -1,6 +1,5 @@
 /**
- * Input Component
- * Reusable form input with label and error support
+ * @fileoverview Reusable input component with label and error support
  */
 
 import type { InputHTMLAttributes } from 'react';

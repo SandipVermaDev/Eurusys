@@ -1,11 +1,5 @@
 /**
- * Contract Store
- * 
- * Manages contract CRUD operations and lifecycle transitions.
- * All lifecycle operations are delegated to the domain lifecycle module.
- * 
- * Lifecycle: CREATED → APPROVED → SENT → SIGNED → LOCKED
- *            (REVOKED can occur from CREATED, APPROVED, or SENT)
+ * @fileoverview Contract store with CRUD and lifecycle operations
  */
 
 import { create } from 'zustand';
@@ -22,10 +16,6 @@ import {
     canUpdateContract,
 } from '../domain/lifecycle';
 import { loadFromStorage, saveToStorage, STORAGE_KEYS } from './storage';
-
-// ============================================================================
-// Store Types
-// ============================================================================
 
 interface ContractState {
     contracts: Contract[];
@@ -57,23 +47,19 @@ interface ContractActions {
 
 export type ContractStore = ContractState & ContractActions;
 
-// ============================================================================
-// Input Types
-// ============================================================================
-
 export interface CreateContractInput {
     name: string;
     blueprint: Blueprint;
     initialValues?: ContractFieldValue[];
 }
 
-// ============================================================================
-// Store Implementation
-// ============================================================================
-
 export const useContractStore = create<ContractStore>((set, get) => {
+    // Sort by newest first
+    const sortByNewest = (items: Contract[]) =>
+        [...items].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
     // Initialize from localStorage
-    const initialContracts = loadFromStorage<Contract[]>(STORAGE_KEYS.CONTRACTS, []);
+    const initialContracts = sortByNewest(loadFromStorage<Contract[]>(STORAGE_KEYS.CONTRACTS, []));
 
     // Helper to persist changes
     const persist = (contracts: Contract[]) => {
@@ -124,7 +110,7 @@ export const useContractStore = create<ContractStore>((set, get) => {
             };
 
             set((state) => {
-                const updated = [...state.contracts, newContract];
+                const updated = sortByNewest([...state.contracts, newContract]);
                 persist(updated);
                 return { contracts: updated };
             });

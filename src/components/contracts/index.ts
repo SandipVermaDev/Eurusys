@@ -1,6 +1,4 @@
-/**
- * Contract Components Index
- */
+/** @fileoverview Contract components barrel export. */
 
 export { StatusBadge, StatusTimeline } from './StatusBadge';
 export { ContractActions } from './ContractActions';

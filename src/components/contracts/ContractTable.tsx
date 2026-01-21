@@ -1,6 +1,5 @@
 /**
- * Contract Table Component
- * Table view for contracts with filtering
+ * @fileoverview Contract table with filtering
  */
 
 import { format } from 'date-fns';

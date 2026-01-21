@@ -1,18 +1,11 @@
 /**
- * Blueprint Store
- * 
- * Manages blueprint CRUD operations with localStorage persistence.
- * Blueprints are templates that define contract structure.
+ * @fileoverview Blueprint store with CRUD operations
  */
 
 import { create } from 'zustand';
 import { v4 as uuid } from 'uuid';
 import type { Blueprint, BlueprintField } from '../domain/types';
 import { loadFromStorage, saveToStorage, STORAGE_KEYS } from './storage';
-
-// ============================================================================
-// Store Types
-// ============================================================================
 
 interface BlueprintState {
     blueprints: Blueprint[];
@@ -39,10 +32,6 @@ interface BlueprintActions {
 
 export type BlueprintStore = BlueprintState & BlueprintActions;
 
-// ============================================================================
-// Input Types
-// ============================================================================
-
 export interface CreateBlueprintInput {
     name: string;
     description: string;
@@ -54,13 +43,13 @@ export interface UpdateBlueprintInput {
     description?: string;
 }
 
-// ============================================================================
-// Store Implementation
-// ============================================================================
-
 export const useBlueprintStore = create<BlueprintStore>((set, get) => {
+    // Sort by newest first
+    const sortByNewest = (items: Blueprint[]) =>
+        [...items].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
     // Initialize from localStorage
-    const initialBlueprints = loadFromStorage<Blueprint[]>(STORAGE_KEYS.BLUEPRINTS, []);
+    const initialBlueprints = sortByNewest(loadFromStorage<Blueprint[]>(STORAGE_KEYS.BLUEPRINTS, []));
 
     // Helper to persist changes
     const persist = (blueprints: Blueprint[]) => {
@@ -86,7 +75,7 @@ export const useBlueprintStore = create<BlueprintStore>((set, get) => {
             };
 
             set((state) => {
-                const updated = [...state.blueprints, newBlueprint];
+                const updated = sortByNewest([...state.blueprints, newBlueprint]);
                 persist(updated);
                 return { blueprints: updated };
             });

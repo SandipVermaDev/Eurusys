@@ -1,7 +1,4 @@
-/**
- * Blueprint List Component
- * Displays a grid of blueprint cards - reusable list component
- */
+/** @fileoverview Grid display of blueprint cards. */
 
 import type { Blueprint } from '../../domain/types';
 import { BlueprintCard } from './BlueprintCard';

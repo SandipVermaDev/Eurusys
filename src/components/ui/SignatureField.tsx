@@ -1,6 +1,5 @@
 /**
- * Signature Field Component
- * Canvas-based signature capture with clear functionality
+ * @fileoverview Canvas-based signature capture component
  */
 
 import { useRef, useEffect, useState, forwardRef, useImperativeHandle } from 'react';

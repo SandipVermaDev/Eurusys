@@ -1,6 +1,5 @@
 /**
- * Blueprints Page
- * Main page for managing blueprints - uses reusable BlueprintCard component
+ * @fileoverview Blueprints management page
  */
 
 import { useState } from 'react';
@@ -103,9 +102,8 @@ export function BlueprintsPage({ onUseBlueprint }: BlueprintsPageProps) {
         return variants[type];
     };
 
-    // Error notification
+    // Error notification - auto-clear after 5 seconds
     if (error) {
-        console.error('Blueprint error:', error);
         setTimeout(clearError, 5000);
     }
 

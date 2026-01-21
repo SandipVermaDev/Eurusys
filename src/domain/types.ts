@@ -1,28 +1,16 @@
 /**
- * Domain Types for Contract Management Platform
- * 
- * This module defines the core domain models following clean architecture principles.
- * Blueprint and Contract are separate entities with distinct responsibilities.
+ * @fileoverview Core domain types for Contract Management Platform
  */
-
-// ============================================================================
-// Field Types
-// ============================================================================
 
 export type FieldType = 'text' | 'date' | 'signature' | 'checkbox';
 
-/**
- * Field Position for placement on page
- */
+/** Field coordinates for positioning */
 export interface FieldPosition {
     x: number;
     y: number;
 }
 
-/**
- * Blueprint Field Definition
- * Defines the structure and validation rules for a field
- */
+/** Blueprint field definition */
 export interface BlueprintField {
     id: string;
     name: string;
@@ -33,15 +21,7 @@ export interface BlueprintField {
     description?: string;
 }
 
-// ============================================================================
-// Blueprint Model
-// ============================================================================
-
-/**
- * Blueprint
- * A template that defines the structure of a contract.
- * Contains field definitions only - no values.
- */
+/** Blueprint template defining contract structure */
 export interface Blueprint {
     id: string;
     name: string;
@@ -51,31 +31,14 @@ export interface Blueprint {
     updatedAt: string;
 }
 
-// ============================================================================
-// Contract Lifecycle
-// ============================================================================
-
 /**
- * Contract Lifecycle Status
- * Implemented as a finite state machine with defined transitions:
- * 
- * CREATED → APPROVED → SENT → SIGNED → LOCKED
- *    ↓         ↓        ↓
- * REVOKED   REVOKED  REVOKED
- * 
- * - CREATED: Initial state, contract can be edited
- * - APPROVED: Contract is approved, ready to send
- * - SENT: Contract has been sent to recipient
- * - SIGNED: Contract has been signed
- * - LOCKED: Contract is complete and read-only (terminal)
- * - REVOKED: Contract is cancelled (terminal) - can happen after CREATED, APPROVED, or SENT
+ * Contract lifecycle status (FSM).
+ * Flow: CREATED → APPROVED → SENT → SIGNED → LOCKED
+ * REVOKED available from CREATED, APPROVED, or SENT states.
  */
 export type ContractStatus = 'CREATED' | 'APPROVED' | 'SENT' | 'SIGNED' | 'LOCKED' | 'REVOKED';
 
-/**
- * Valid lifecycle transitions
- * Enforces the state machine rules - no skipping steps
- */
+/** Valid state transitions map */
 export const LIFECYCLE_TRANSITIONS: Record<ContractStatus, ContractStatus[]> = {
     CREATED: ['APPROVED', 'REVOKED'],
     APPROVED: ['SENT', 'REVOKED'],
@@ -85,9 +48,7 @@ export const LIFECYCLE_TRANSITIONS: Record<ContractStatus, ContractStatus[]> = {
     REVOKED: [], // Terminal state
 };
 
-/**
- * Status metadata for UI display
- */
+/** Status display configuration */
 export const STATUS_CONFIG: Record<ContractStatus, {
     label: string;
     color: string;
@@ -139,9 +100,7 @@ export const STATUS_CONFIG: Record<ContractStatus, {
     },
 };
 
-/**
- * Status filter groups for dashboard
- */
+/** Status filter groups for dashboard */
 export const STATUS_GROUPS = {
     All: ['CREATED', 'APPROVED', 'SENT', 'SIGNED', 'LOCKED', 'REVOKED'] as ContractStatus[],
     Active: ['CREATED', 'APPROVED'] as ContractStatus[],
@@ -151,23 +110,13 @@ export const STATUS_GROUPS = {
 
 export type StatusGroup = keyof typeof STATUS_GROUPS;
 
-// ============================================================================
-// Contract Model
-// ============================================================================
-
-/**
- * Contract Field Value
- * Stores the actual value for a blueprint field
- */
+/** Field value stored in a contract */
 export interface ContractFieldValue {
     fieldId: string;
     value: string | boolean | null;
 }
 
-/**
- * Contract
- * An instance of a blueprint with filled values and lifecycle status.
- */
+/** Contract instance with field values and lifecycle status */
 export interface Contract {
     id: string;
     blueprintId: string;
@@ -183,19 +132,9 @@ export interface Contract {
     revokedAt?: string;
 }
 
-// ============================================================================
-// UI Action Types
-// ============================================================================
-
-/**
- * Available actions based on contract status
- * UI should derive available actions from the lifecycle state
- */
 export type ContractAction = 'edit' | 'approve' | 'send' | 'sign' | 'lock' | 'revoke' | 'view';
 
-/**
- * Get available actions for a contract based on its status
- */
+/** Returns available actions for a given contract status */
 export function getAvailableActions(status: ContractStatus): ContractAction[] {
     const actions: ContractAction[] = ['view'];
 
@@ -218,23 +157,17 @@ export function getAvailableActions(status: ContractStatus): ContractAction[] {
     return actions;
 }
 
-/**
- * Check if a contract is editable (only in CREATED status)
- */
+/** Checks if contract is editable */
 export function isEditable(status: ContractStatus): boolean {
     return status === 'CREATED';
 }
 
-/**
- * Check if a contract is in a terminal state
- */
+/** Checks if contract is in terminal state */
 export function isTerminal(status: ContractStatus): boolean {
     return status === 'LOCKED' || status === 'REVOKED';
 }
 
-/**
- * Check if a contract can be revoked
- */
+/** Checks if contract can be revoked */
 export function canRevoke(status: ContractStatus): boolean {
     return status === 'CREATED' || status === 'APPROVED' || status === 'SENT';
 }

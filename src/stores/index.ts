@@ -1,5 +1,5 @@
 /**
- * Store Module Exports
+ * @fileoverview Stores barrel export
  */
 
 export { useBlueprintStore } from './blueprintStore';

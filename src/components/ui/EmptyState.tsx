@@ -1,6 +1,5 @@
 /**
- * EmptyState Component
- * Display when lists are empty
+ * @fileoverview Empty state display component
  */
 
 import type { ReactNode } from 'react';

@@ -1,6 +1,5 @@
 /**
- * Contract Actions Component
- * Renders available actions based on contract lifecycle status
+ * @fileoverview Contract action buttons based on lifecycle status
  */
 
 import type { Contract } from '../../domain/types';

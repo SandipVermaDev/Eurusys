@@ -1,11 +1,11 @@
 /**
- * Blueprint Form Component
- * Form for creating/editing blueprints with field positioning
+ * @fileoverview Blueprint form with field positioning and preview
  */
 
 import { useState, useRef, useCallback } from 'react';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import type { Blueprint, BlueprintField, FieldType, FieldPosition } from '../../domain/types';
+import { groupFieldsWithIndex } from '../../domain/utils';
 import { Button, Input, TextArea, Select, Checkbox, Card, CardContent, CardHeader } from '../ui';
 
 interface BlueprintFormProps {
@@ -369,46 +369,21 @@ export function BlueprintForm({
                             >
                                 {/* Group fields by Y position and calculate widths */}
                                 {(() => {
-                                    const fieldsWithIndex = [...watchFields].map((field, index) => ({
-                                        ...field,
-                                        originalIndex: index
-                                    }));
-
-                                    // Group fields by Y position (within 10px tolerance = same row)
-                                    const rowTolerance = 10;
-                                    const rows: Map<number, typeof fieldsWithIndex> = new Map();
-
-                                    fieldsWithIndex.forEach(field => {
-                                        const posY = field.positionY ?? 0;
-                                        // Find existing row within tolerance
-                                        let foundRow = false;
-                                        for (const [rowY] of rows) {
-                                            if (Math.abs(rowY - posY) <= rowTolerance) {
-                                                rows.get(rowY)!.push(field);
-                                                foundRow = true;
-                                                break;
-                                            }
-                                        }
-                                        if (!foundRow) {
-                                            rows.set(posY, [field]);
-                                        }
-                                    });
+                                    // Use shared utility for grouping
+                                    const rows = groupFieldsWithIndex(watchFields);
 
                                     // Sort each row by X position and calculate widths
                                     return Array.from(rows.entries())
                                         .sort(([a], [b]) => a - b)
                                         .flatMap(([_rowY, rowFields]) => {
-                                            const sortedRowFields = rowFields.sort((a, b) =>
-                                                (a.positionX ?? 0) - (b.positionX ?? 0)
-                                            );
-                                            const fieldsInRow = sortedRowFields.length;
+                                            const fieldsInRow = rowFields.length;
                                             const containerWidth = previewRef.current?.clientWidth ?? 600;
                                             const padding = 32; // p-4 = 16px * 2
                                             const gap = 8;
                                             const availableWidth = containerWidth - padding - (gap * (fieldsInRow - 1));
                                             const fieldWidth = Math.floor(availableWidth / fieldsInRow);
 
-                                            return sortedRowFields.map((field, indexInRow) => {
+                                            return rowFields.map((field, indexInRow) => {
                                                 const fieldType = field.type || 'text';
                                                 const fieldName = field.name || `Field ${field.originalIndex + 1}`;
                                                 const posX = field.positionX ?? 0;

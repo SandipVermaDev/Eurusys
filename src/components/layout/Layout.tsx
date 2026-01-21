@@ -1,6 +1,5 @@
 /**
- * Layout Component
- * Main app layout with navigation
+ * @fileoverview Main layout components with navigation
  */
 
 import type { ReactNode } from 'react';

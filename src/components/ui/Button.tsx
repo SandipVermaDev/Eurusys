@@ -1,6 +1,5 @@
 /**
- * Button Component
- * Reusable button with variants
+ * @fileoverview Reusable button component with variants
  */
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';

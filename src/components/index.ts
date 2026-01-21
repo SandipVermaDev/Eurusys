@@ -1,5 +1,5 @@
 /**
- * Components Index
+ * @fileoverview Components barrel export
  */
 
 export * from './ui';

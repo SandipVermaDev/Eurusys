@@ -1,6 +1,5 @@
 /**
- * Contract Management Platform
- * Main Application Component
+ * @fileoverview Contract Management Platform - Main Application
  */
 
 import { useState, useCallback } from 'react';

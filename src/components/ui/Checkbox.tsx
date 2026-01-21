@@ -1,6 +1,5 @@
 /**
- * Checkbox Component
- * Reusable checkbox with label
+ * @fileoverview Reusable checkbox component with label
  */
 
 import type { InputHTMLAttributes } from 'react';

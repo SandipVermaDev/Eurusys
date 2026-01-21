@@ -1,6 +1,5 @@
 /**
- * TextArea Component
- * Reusable textarea with label and error support
+ * @fileoverview Reusable textarea component with label and error support
  */
 
 import type { TextareaHTMLAttributes } from 'react';

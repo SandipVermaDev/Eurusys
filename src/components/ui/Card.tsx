@@ -1,6 +1,5 @@
 /**
- * Card Component
- * Container component for content sections
+ * @fileoverview Card container components
  */
 
 import type { ReactNode, HTMLAttributes } from 'react';

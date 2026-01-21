@@ -1,6 +1,5 @@
 /**
- * Status Badge Component
- * Displays contract status with appropriate styling
+ * @fileoverview Contract status badge and timeline components
  */
 
 import type { ContractStatus } from '../../domain/types';
@@ -39,10 +38,6 @@ export function StatusBadge({ status, showDescription = false, size = 'md' }: St
     );
 }
 
-/**
- * Status Timeline Component
- * Shows the contract lifecycle progress
- */
 interface StatusTimelineProps {
     currentStatus: ContractStatus;
 }
@@ -55,7 +50,7 @@ export function StatusTimeline({ currentStatus }: StatusTimelineProps) {
         : LIFECYCLE_ORDER.indexOf(currentStatus);
 
     return (
-        <div className="flex items-center gap-1 overflow-x-auto pb-2">
+        <div className="flex items-center gap-1 overflow-x-auto pb-2 pt-1 pl-1">
             {LIFECYCLE_ORDER.map((status, index) => {
                 const config = STATUS_CONFIG[status];
                 const isCompleted = index < currentIndex;

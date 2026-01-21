@@ -1,6 +1,5 @@
 /**
- * Blueprint Card Component
- * Displays a blueprint summary with actions
+ * @fileoverview Blueprint card with summary and actions
  */
 
 import { format } from 'date-fns';

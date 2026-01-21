@@ -1,6 +1,5 @@
 /**
- * Badge Component
- * For displaying status and labels
+ * @fileoverview Badge component for status and labels
  */
 
 import type { ReactNode } from 'react';

@@ -1,7 +1,4 @@
-/**
- * Contract List Component
- * Displays a grid of contract cards
- */
+/** @fileoverview Grid display of contract cards. */
 
 import type { Contract, Blueprint } from '../../domain/types';
 import { ContractCard } from './ContractCard';

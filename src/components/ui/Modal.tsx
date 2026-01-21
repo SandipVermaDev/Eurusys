@@ -1,6 +1,5 @@
 /**
- * Modal Component
- * Overlay modal dialog
+ * @fileoverview Modal dialog component
  */
 
 import type { ReactNode } from 'react';

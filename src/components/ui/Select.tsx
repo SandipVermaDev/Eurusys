@@ -1,6 +1,5 @@
 /**
- * Select Component
- * Reusable select input with label and error support
+ * @fileoverview Reusable select component with label and error support
  */
 
 import type { SelectHTMLAttributes } from 'react';

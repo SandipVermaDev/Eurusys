@@ -1,6 +1,5 @@
 /**
- * Contract Card Component
- * Displays contract summary with status and actions
+ * @fileoverview Contract card with summary and actions
  */
 
 import { format } from 'date-fns';

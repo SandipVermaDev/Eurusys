@@ -1,6 +1,4 @@
-/**
- * Blueprint Components Index
- */
+/** @fileoverview Blueprint components barrel export. */
 
 export { BlueprintCard } from './BlueprintCard';
 export { BlueprintForm } from './BlueprintForm';

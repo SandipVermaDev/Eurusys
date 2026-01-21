@@ -1,5 +1,5 @@
 /**
- * Pages Index
+ * @fileoverview Pages barrel export
  */
 
 export { BlueprintsPage } from './BlueprintsPage';

@@ -1,10 +1,10 @@
 /**
- * Contract Form Component
- * Dynamic form for filling contract values based on blueprint
+ * @fileoverview Dynamic contract form based on blueprint fields
  */
 
 import { useForm, Controller } from 'react-hook-form';
 import type { Blueprint, Contract, ContractFieldValue, BlueprintField } from '../../domain/types';
+import { groupFieldsByRow } from '../../domain/utils';
 import { Button, Input, Checkbox, SignatureField } from '../ui';
 
 interface ContractFormProps {
@@ -54,40 +54,9 @@ export function ContractForm({
         onSubmit(fieldValues);
     };
 
-    // Filter out fields without IDs and sort by position Y then X
-    const sortedFields = [...blueprint.fields]
-        .filter((field) => field.id) // Ensure field has an ID
-        .sort((a, b) => {
-            const aY = a.position?.y ?? 0;
-            const bY = b.position?.y ?? 0;
-            const aX = a.position?.x ?? 0;
-            const bX = b.position?.x ?? 0;
-
-            if (aY !== bY) {
-                return aY - bY;
-            }
-            return aX - bX;
-        });
-
-    // Group fields by Y position (within 10px tolerance = same row)
-    const rowTolerance = 10;
-    const rows: { y: number; fields: BlueprintField[] }[] = [];
-
-    sortedFields.forEach(field => {
-        const posY = field.position?.y ?? 0;
-        // Find existing row within tolerance
-        const existingRow = rows.find(row => Math.abs(row.y - posY) <= rowTolerance);
-        if (existingRow) {
-            existingRow.fields.push(field);
-        } else {
-            rows.push({ y: posY, fields: [field] });
-        }
-    });
-
-    // Sort fields within each row by X position
-    rows.forEach(row => {
-        row.fields.sort((a, b) => (a.position?.x ?? 0) - (b.position?.x ?? 0));
-    });
+    // Filter out fields without IDs and group by row position
+    const validFields = blueprint.fields.filter((field) => field.id);
+    const rows = groupFieldsByRow(validFields);
 
     const renderField = (field: BlueprintField) => {
         const isRequired = field.required;
