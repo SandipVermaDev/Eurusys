@@ -231,8 +231,8 @@ export function ContractForm({
                             key={`row-${rowIndex}`}
                             className="grid gap-4 grid-cols-1 sm:grid-cols-2"
                             style={{
-                                gridTemplateColumns: fieldsInRow > 2 
-                                    ? undefined 
+                                gridTemplateColumns: fieldsInRow > 2
+                                    ? undefined
                                     : undefined,
                             }}
                         >
