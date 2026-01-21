@@ -1,8 +1,8 @@
 # 📝 Contract Management Platform
 
-> **A production-ready contract lifecycle management solution — from template creation to digital signatures, all in one seamless experience.**
+> Built to simplify and secure how teams create, sign, and track agreements — from visual templates to final signatures.
 
-This isn't just another CRUD app. It's a **fully-featured contract management system** with a visual template builder, canvas-based digital signatures, and a bulletproof state machine that ensures contracts follow proper business workflows.
+This helps teams design contract templates visually, generate contract instances, collect signatures directly in the browser, and enforce a clear, auditable lifecycle. 
 
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white)
